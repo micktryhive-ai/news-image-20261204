@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""news-image-20261204 v2 — broadsheet, 1024x1024 PNG, drawn with PIL only.
+"""news-image-20261204 v3 — broadsheet, 1024x1024 PNG, drawn with PIL only.
 
 Own artwork: every scene is drawn from PIL primitives, no photos, no logos,
-no faces. Layout: giant date masthead, UTC timeline strip, 4-number macro
-band (no hero repeats), 3 hero cards, 10 secondary cards, 8-item ALSO list,
-DATE CHECK strip. Every number was re-verified against a primary source on
-5 Dec 2026 (see SOURCES-verify.md, SOURCES-extra.md, SOURCES-v2check.md).
+no faces. Layout: giant date masthead, UTC timeline strip, 3 hero cards,
+10 secondary cards, 15-item ALSO list, DATE CHECK strip. The v2 macro band
+is gone; its space went to stories (28 total). Every number was re-verified
+against a primary source on 5 Dec 2026 (see SOURCES-verify.md,
+SOURCES-extra.md, SOURCES-v2check.md, SOURCES-v3.md).
 Art is drawn on clipped layers and a bleed check runs after every build.
 Run: python3 render.py  ->  entry.png + entry-300.png
 """
@@ -324,22 +325,27 @@ def art_italy(d, x, y, w, h):
            fill=(180, 35, 24), width=3)
 
 
-def art_cambridge(d, x, y, w, h):
-    grad(d, x, y, w, h, (225, 240, 235), (170, 205, 195))
-    d.rectangle([x + w * 0.12, y + h * 0.18, x + w * 0.66, y + h * 0.82],
-                fill=(18, 26, 38))
-    d.ellipse([x + w * 0.20, y + h * 0.28, x + w * 0.58, y + h * 0.72],
-              outline=(120, 220, 190), width=4)
-    d.ellipse([x + w * 0.32, y + h * 0.40, x + w * 0.46, y + h * 0.54],
-              fill=(255, 120, 60))
-    d.ellipse([x + w * 0.36, y + h * 0.44, x + w * 0.42, y + h * 0.50],
-              fill=(255, 220, 120))
-    d.line([x + w * 0.62, y + h * 0.58, x + w * 0.72, y + h * 0.72],
-           fill=(4, 120, 87), width=6)
-    d.line([x + w * 0.72, y + h * 0.72, x + w * 0.88, y + h * 0.50],
-           fill=(4, 120, 87), width=6)
-    d.line([x + w * 0.80, y + h * 0.60, x + w * 0.88, y + h * 0.50],
-           fill=(4, 120, 87), width=6)
+def art_gaza(d, x, y, w, h):
+    # Hospital under fuel rationing: white ward block, red cross, a fuel
+    # drum and an oxygen cylinder standing in front.
+    grad(d, x, y, w, h, (240, 235, 225), (200, 185, 165))
+    d.rectangle([x + w * 0.08, y + h * 0.18, x + w * 0.92, y + h],
+                fill=(245, 245, 240))
+    d.rectangle([x + w * 0.08, y + h * 0.18, x + w * 0.92, y + h * 0.30],
+                fill=(180, 35, 24))
+    cx = x + w * 0.5
+    d.rectangle([cx - 12, y + h * 0.38, cx + 12, y + h * 0.46], fill=(180, 35, 24))
+    d.rectangle([cx - 4, y + h * 0.34, cx + 4, y + h * 0.50], fill=(180, 35, 24))
+    for wx in (0.20, 0.38, 0.62, 0.80):
+        d.rectangle([x + w * wx, y + h * 0.58, x + w * (wx + 0.08), y + h * 0.78],
+                    fill=(120, 140, 160))
+    # Fuel drum (red) and oxygen cylinder (green) in the foreground.
+    d.rectangle([x + w * 0.14, y + h * 0.72, x + w * 0.26, y + h * 0.98],
+                fill=(180, 35, 24))
+    d.rectangle([x + w * 0.72, y + h * 0.66, x + w * 0.84, y + h * 0.98],
+                fill=(4, 120, 87))
+    d.ellipse([x + w * 0.72, y + h * 0.60, x + w * 0.84, y + h * 0.70],
+              fill=(4, 120, 87))
 
 
 ART = {
@@ -347,7 +353,7 @@ ART = {
     "sarov": art_sarov, "papua": art_papua, "bolton": art_bolton,
     "rbi": art_rbi, "nasdaq": art_nasdaq, "paris": art_paris,
     "choi": art_choi, "yoon": art_yoon, "italy": art_italy,
-    "cambridge": art_cambridge,
+    "gaza": art_gaza,
 }
 
 BADGE_COL = {"CONFIRMED": EMERALD, "REPORTED": GOLD, "OFFICIAL": COBALT}
@@ -366,9 +372,9 @@ def check_no_bleed(img):
     """Automated clip check: the gaps between zones must stay bare ivory.
     Any art colour in a gap means an illustration escaped its card."""
     px = img.load()
-    for (y0, y1, name) in [(483, 488, "heroes/minis gap"),
-                           (644, 653, "mini rows gap"),
-                           (809, 816, "minis/ALSO gap")]:
+    for (y0, y1, name) in [(437, 442, "heroes/minis gap"),
+                           (604, 613, "mini rows gap"),
+                           (769, 776, "minis/ALSO gap")]:
         for yy in range(y0, y1):
             for xx in range(10, W - 10):
                 if px[xx, yy] != IVORY:
@@ -451,24 +457,26 @@ MINIS = [
      "Term cut from 30 years in drone case.", "CONFIRMED", "Reuters"),
     ("italy", "ROME, ITALY", "ITALY HALTS IN 24-HOUR STRIKE",
      "Metro shut, flights axed; 11 cities march.", "CONFIRMED", "ANSA"),
-    ("cambridge", "CAMBRIDGE, UK", "AI SPOTS EVERY KIDNEY CANCER",
-     "13 of 13 cancers found in 3,999 scans.", "OFFICIAL", "Cambridge"),
+    ("gaza", "GAZA", "GAZA FUEL, OXYGEN OUT",
+     "Fuel stopped 2 Dec; 40 facilities at risk.", "OFFICIAL", "OCHA"),
 ]
 
 ALSO = [
     "BITCOIN slides toward $50,000 — Reuters",
     "GOLD $3,795; Brent oil $91.63 — Reuters",
     "JAPAN: court recognises an overseas same-sex marriage — Reuters",
+    "HAVANA: Canadian pilot drops freedom leaflets — Reuters",
+    "MADAGASCAR: warrant for ex-president Rajoelina — Reuters",
+    "NK SUB: Seoul says 8,700-ton sub hull nearly done — Reuters",
+    "COLOMBIA: fiscal reform passes committees; $27bn — Reuters",
+    "BRAZIL: police probe fires on Indigenous land — Reuters",
     "GQEBERHA: South Africa seal ODI series — Reuters",
     "BEIRUT: 'Friday of Rage'; 3 soldiers hurt — Al Jazeera",
-    "GAZA: hospitals ration fuel, oxygen — OCHA",
     "MANILA: Duterte testifies; vote 17 Dec — ABS-CBN",
     "SYDNEY: 39°C heatwave, total fire bans — Reuters",
-]
-
-MACRO = [
-    ("62+", "PAPUA DEAD"), ("6.00%", "RBI RATE"),
-    ("-2.37%", "NASDAQ"), ("13/13", "CANCERS FOUND"),
+    "BRAZIL trade surplus jumps 33% to $7.7bn — Reuters",
+    "LATIN AMERICA urges quick UN chief pick — Reuters",
+    "BP sells Mexico fuels business to HR Sol — Reuters",
 ]
 
 TIMELINE = [
@@ -479,7 +487,7 @@ TIMELINE = [
 
 DATE_CHECK = ("DATE CHECK — NOT 4 DECEMBER:  Kyiv mall strike 3 Dec · Buffett died 1 Dec · "
               "Huang hearing 3 Dec · Nepal toll announced 3 Dec · Chile storm 3 Dec, "
-              "no deaths reported · El Niño record 3 Dec.  "
+              "no deaths reported.  "
               "FIRST REPORTED 4 DEC: Sarov blast (3 Dec eve) · Japan ruling (1 Dec).")
 
 
@@ -490,7 +498,7 @@ def build():
     # --- masthead ---
     f_micro = font(F_SANS_B, 16)
     d.text((14, 14), "ONE DAY OF WORLD NEWS, ONE PICTURE", font=f_micro, fill=EMERALD)
-    right = "21 STORIES · 6 REGIONS · 10 FIELDS"
+    right = "28 STORIES · 7 REGIONS · 12 FIELDS"
     d.text((W - 14 - d.textlength(right, font=f_micro), 14), right,
            font=f_micro, fill=COBALT)
     d.line([14, 38, W - 14, 38], fill=INK, width=2)
@@ -512,53 +520,40 @@ def build():
         if i:
             d.line([24 + seg * i, ty + 4, 24 + seg * i, ty + 22],
                    fill=(120, 120, 120), width=1)
-    # --- macro band: four numbers that do NOT repeat the heroes ---
-    ny, nh = 184, 40
-    bw = (W - 20 - 3 * 8) / 4
-    for i, (num, label) in enumerate(MACRO):
-        bx = 10 + i * (bw + 8)
-        d.rectangle([bx, ny, bx + bw, ny + nh], fill=PAPER, outline=INK, width=2)
-        text_c(d, bx + bw / 2, ny + 2, num, font(F_SERIF_B, 20),
-               CRIMSON if num.startswith("-") else INK)
-        text_c(d, bx + bw / 2, ny + 26, label, font(F_SANS_B, 11), SLATE)
-    # --- heroes ---
-    hy, hh = 230, 252
+    # --- heroes (macro band removed in v3; heroes move up to fill it) ---
+    hy, hh = 184, 252
     for i, (art, kicker, head, summ, bdg, src) in enumerate(HEROES):
         hero_card(img, d, 10 + i * 338, hy, 328, hh, art, kicker, head, summ, bdg, src)
     # --- secondary grid ---
     for r in range(2):
         for c in range(5):
             m = MINIS[r * 5 + c]
-            mini_card(img, d, 10 + c * 203, 488 + r * 165, 192, 155,
+            mini_card(img, d, 10 + c * 203, 448 + r * 165, 192, 155,
                       m[0], m[1], m[2], m[3], m[4], m[5])
-    # --- ALSO list ---
-    ay = 816
+    # --- ALSO list (15 items: 8 left, 7 right; font stays 16px) ---
+    ay = 782
     d.text((14, ay), "ALSO ON 4 DECEMBER", font=font(F_SANS_B, 17), fill=INK)
     d.line([14, ay + 22, W - 14, ay + 22], fill=INK, width=2)
     f_a = font(F_SANS, 16)
     col_x = [14, 574]
     col_w = [548, 440]
     for i, line in enumerate(ALSO):
-        col = i // 4
-        row = i % 4
+        col = i // 8
+        row = i % 8
         lx = col_x[col]
-        ly = ay + 28 + row * 21
+        ly = ay + 28 + row * 20
         if d.textlength(line, font=f_a) > col_w[col]:
             raise SystemExit("ALSO OVERFLOW: %r" % line)
         d.text((lx, ly), line, font=f_a, fill=INK)
-    # --- date check ---
-    dy = 930
-    d.rectangle([10, dy, W - 10, dy + 64], fill=(255, 240, 220), outline=CRIMSON, width=2)
+    # --- date check (condensed to two lines) ---
+    dy = 972
+    d.rectangle([10, dy, W - 10, dy + 46], fill=(255, 240, 220), outline=CRIMSON, width=2)
     f_dc = font(F_SANS, 14)
     lines = fit_lines(d, DATE_CHECK, f_dc, W - 40, 3, "date check")
     yy = dy + 6
     for ln in lines:
         d.text((20, yy), ln, font=f_dc, fill=INK)
         yy += 17
-    # --- footer ---
-    text_c(d, W // 2, 1000,
-           "Sources named on each card · Friday 4 December 2026",
-           font(F_SANS, 12), SLATE)
     return img
 
 
